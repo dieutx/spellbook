@@ -64,7 +64,7 @@ with base_union as (
 , final as (
     select
         *
-        , row_number() over (partition by tx_hash, evt_index order by tx_hash) as duplicates_rank
+        , row_number() over (partition by tx_hash, evt_index, project order by tx_hash) as duplicates_rank
     from
         add_tx_columns
 )

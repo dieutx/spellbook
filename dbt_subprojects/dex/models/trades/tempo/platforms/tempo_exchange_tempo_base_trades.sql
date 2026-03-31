@@ -22,7 +22,7 @@ WITH swap_exact_in AS (
         , contract_address AS project_contract_address
         , call_tx_hash AS tx_hash
         , call_tx_from AS taker
-        , ROW_NUMBER() OVER (PARTITION BY call_tx_hash ORDER BY call_trace_address) AS row_num
+        , call_trace_address
     FROM {{ source('tempoexchange_tempo', 'stablecoindex_call_swapexactamountin') }}
     WHERE call_success = true
     {% if is_incremental() -%}
@@ -42,7 +42,7 @@ WITH swap_exact_in AS (
         , contract_address AS project_contract_address
         , call_tx_hash AS tx_hash
         , call_tx_from AS taker
-        , ROW_NUMBER() OVER (PARTITION BY call_tx_hash ORDER BY call_trace_address) AS row_num
+        , call_trace_address
     FROM {{ source('tempoexchange_tempo', 'stablecoindex_call_swapexactamountout') }}
     WHERE call_success = true
     {% if is_incremental() -%}
@@ -72,5 +72,5 @@ SELECT
     , CAST(NULL AS VARBINARY) AS maker
     , dexs.project_contract_address
     , dexs.tx_hash
-    , dexs.row_num AS evt_index
+    , ROW_NUMBER() OVER (PARTITION BY dexs.tx_hash ORDER BY dexs.call_trace_address) AS evt_index
 FROM dexs
